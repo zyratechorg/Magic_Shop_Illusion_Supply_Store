@@ -186,6 +186,7 @@ nav.glass {
 }
 
 /* Light Mode Utility Overrides */
+[data-theme="light"] ::placeholder { color: rgba(26, 26, 26, 0.4) !important; }
 [data-theme="light"] .text-white { color: #1a1a1a !important; }
 [data-theme="light"] .bg-black\/60.text-white { color: white !important; }
 [data-theme="light"] .text-white\/10 { color: rgba(26, 26, 26, 0.1) !important; }
@@ -322,3 +323,105 @@ nav.glass {
 [data-theme="light"] section:first-of-type .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1) !important; }
 [data-theme="light"] section:first-of-type .bg-white\/20 { background-color: rgba(255, 255, 255, 0.2) !important; }
 
+[data-theme="light"] section:first-of-type .btn-secondary {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+}
+
+[data-theme="light"] section:first-of-type .btn-secondary:hover {
+    background: rgba(0, 210, 255, 0.1) !important;
+    border-color: var(--electric-blue) !important;
+    color: var(--electric-blue) !important;
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.3) !important;
+}
+
+
+/* Premium Buttons Design System */
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--neon-purple);
+    color: #ffffff !important;
+    font-weight: 700;
+    border-radius: 1rem;
+    padding: 1rem 2.25rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 0 25px rgba(188, 19, 254, 0.6);
+    background-color: #cb2eff;
+}
+
+.btn-primary:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff !important;
+    font-weight: 700;
+    border-radius: 1rem;
+    padding: 1rem 2.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px) scale(1.02);
+    border-color: var(--electric-blue);
+    background: rgba(0, 210, 255, 0.1);
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    color: var(--electric-blue) !important;
+}
+
+.btn-secondary:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Button Size Modifier */
+.btn-sm {
+    padding: 0.5rem 1.25rem !important;
+    border-radius: 0.75rem !important;
+    font-size: 0.875rem !important;
+}
+
+/* Light Mode Overrides for Buttons */
+[data-theme="light"] .btn-secondary {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.12);
+    color: #1a1a1a !important;
+}
+
+[data-theme="light"] .btn-secondary:hover {
+    background: rgba(188, 19, 254, 0.08);
+    border-color: var(--neon-purple);
+    color: var(--neon-purple) !important;
+    box-shadow: 0 0 20px rgba(188, 19, 254, 0.2);
+}
+
+/* Ensure Apple Icon is visible on secondary button hover in both themes */
+.btn-secondary:hover .ri-apple-fill {
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .btn-secondary:hover .ri-apple-fill {
+    color: var(--neon-purple) !important;
+}
+
+/* Fix Tailwind space-x spacing in RTL mode */
+[dir="rtl"] [class*="space-x-"] > :not([hidden]) ~ :not([hidden]) {
+    --tw-space-x-reverse: 1 !important;
+}

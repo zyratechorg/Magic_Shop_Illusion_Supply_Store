@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <script>
+        (function () {
+            const theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            const dir = localStorage.getItem('dir') || 'ltr';
+            document.documentElement.setAttribute('dir', dir);
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Store | Arcane</title>
+    <meta name="description" content="Arcane Magic Shop & Illusion Supply Store. Premium decks, mentalism gear, and professional stage illusions.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        neonPurple: '#bc13fe',
+                        electricBlue: '#00d2ff',
+                        mysticPink: '#f626af',
+                        gold: '#ffd700',
+                        deepBlack: '#050505',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Cart Drawer Animation */
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            max-width: 28rem;
+            z-index: 110;
+            background: var(--deep-black);
+            border-left: 1px solid var(--glass-border);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateX(100%);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+        }
+        .cart-drawer.open {
+            transform: translateX(0);
+        }
+        [dir="rtl"] .cart-drawer {
+            right: auto;
+            left: 0;
+            border-left-width: 0;
+            border-right: 1px solid var(--glass-border);
+            transform: translateX(-100%);
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+        }
+        [dir="rtl"] .cart-drawer.open {
+            transform: translateX(0);
+        }
+        /* Modal Animation */
+        .details-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .details-modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .details-modal.open .modal-content {
+            transform: scale(1);
+        }
+    </style>
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+<body class="bg-deepBlack">
+    <div class="magic-bg"></div>
+    <div class="spotlight spotlight-follow"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-[100] glass border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <a href="index.html" class="flex-shrink-0 flex items-center gap-2 hover:opacity-80 transition-opacity">
+                    <i class="ri-magic-line text-3xl text-neonPurple"></i>
+                    <span class="text-2xl font-magic font-bold tracking-wider bg-gradient-to-r from-neonPurple to-electricBlue bg-clip-text text-transparent">ARCANE</span>
+                </a>
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center space-x-6">
+                    <a href="index.html" class="text-sm font-medium hover:text-neonPurple transition-colors">Home 1</a>
+                    <a href="home2.html" class="text-sm font-medium hover:text-neonPurple transition-colors">Home 2</a>
+                    <a href="about.html" class="text-sm font-medium hover:text-neonPurple transition-colors">About</a>
+                    <a href="museum.html" class="text-sm font-medium hover:text-neonPurple transition-colors">The Museum</a>
+                    <a href="shop.html" class="text-sm font-medium text-neonPurple transition-colors">Shop</a>
+                    <a href="dvds.html" class="text-sm font-medium hover:text-neonPurple transition-colors">DVDs</a>
+                    <a href="stage-supplies.html" class="text-sm font-medium hover:text-neonPurple transition-colors">Stage Gear</a>
+                    <a href="booking.html" class="text-sm font-medium hover:text-neonPurple transition-colors ">Bookings</a>
+                    <a href="contact.html" class="text-sm font-medium hover:text-neonPurple transition-colors">Contact</a>
+                </div>
+                <!-- Utilities -->
+                <div class="flex items-center gap-3">
+                    <!-- Cart Button -->
+                    <button id="cart-toggle" class="relative w-10 h-10 flex items-center justify-center border border-white/20 rounded-lg hover:bg-white/10 hover:border-neonPurple hover:text-neonPurple transition-all" title="View Cart">
+                        <i class="ri-shopping-bag-line text-xl"></i>
+                        <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-neonPurple text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border border-deepBlack scale-0 transition-all duration-300">0</span>
+                    </button>
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="hidden sm:flex w-10 h-10 items-center justify-center border border-white/20 rounded-lg hover:bg-white/10 hover:border-neonPurple hover:text-neonPurple transition-all" title="Toggle Theme">
+                        <i class="ri-sun-line text-xl"></i>
+                    </button>
+                    <!-- RTL Toggle -->
+                    <button id="rtl-toggle" class="hidden sm:flex w-10 h-10 items-center justify-center border border-white/20 rounded-lg text-xs font-bold hover:bg-white/10 hover:border-neonPurple hover:text-neonPurple transition-all" title="Switch Direction"> RTL </button>
+                    <div class="hidden lg:flex items-center gap-3 mr-2">
+                        <a href="signup.html" class="btn-secondary btn-sm">Signup</a>
+                    </div>
+                    <button id="menu-btn" class="lg:hidden p-2 hover:bg-white/10 rounded-full">
+                        <i class="ri-menu-line text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden flex-col glass border-t border-white/10 p-6 space-y-4 absolute w-full top-20 animate-fade-in bg-deepBlack/95 backdrop-blur-xl">
+            <a href="index.html" class="text-lg font-medium hover:text-neonPurple transition-colors border-b border-white/5 pb-2">Home 1</a>
+            <a href="home2.html" class="text-lg font-medium hover:text-neonPurple transition-colors border-b border-white/5 pb-2">Home 2</a>
+            <a href="about.html" class="text-lg font-medium hover:text-neonPurple transition-colors border-b border-white/5 pb-2">About</a>
+            <a href="museum.html" class="text-lg font-medium hover:text-neonPurple transition-colors border-b border-white/5 pb-2">The Museum</a>
+            <a href="shop.html" class="text-lg font-medium text-neonPurple border-b border-white/5 pb-2">Shop</a>
+            <a href="dvds.html" class="text-lg font-medium hover:text-neonPurple transition-colors border-b border-white/5 pb-2">DVDs & Tutorials</a>
+            <a href="stage-supplies.html" class="text-lg font-medium hover:text-neonPurple transition-colors border-b border-white/5 pb-2">Stage Gear</a>
+            <a href="booking.html" class="text-lg font-medium text-gold border-b border-white/5 pb-2">Bookings</a>
+            <a href="contact.html" class="text-lg font-medium hover:text-neonPurple transition-colors border-b border-white/5 pb-2">Contact</a>
+            <div class="flex items-center gap-4 pt-4 border-t border-white/5 sm:hidden">
+                <button id="theme-toggle-mobile" class="theme-toggle-btn w-10 h-10 flex items-center justify-center border border-white/20 rounded-lg hover:bg-white/10 hover:border-neonPurple hover:text-neonPurple transition-all" title="Toggle Theme">
+                    <i class="ri-sun-line text-xl"></i>
+                </button>
+                <button id="rtl-toggle-mobile" class="rtl-toggle-btn w-10 h-10 flex items-center justify-center border border-white/20 rounded-lg text-xs font-bold hover:bg-white/10 hover:border-neonPurple hover:text-neonPurple transition-all" title="Switch Direction"> RTL </button>
+            </div>
+            <div class="pt-4">
+                <a href="signup.html" class="btn-primary w-full btn-sm">Signup</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Banner Hero -->
+    <section class="relative h-auto min-h-[480px] pt-40 pb-28 flex items-center overflow-hidden mt-20">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&q=80&w=2000" class="w-full h-full object-cover" alt="Shop Hero">
+            <div class="absolute inset-0 bg-deepBlack/70 backdrop-blur-[2px]"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-deepBlack via-transparent to-transparent"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 w-full relative z-10 text-center">
+            <div class="reveal">
+                <span class="text-neonPurple font-bold tracking-[0.3em] uppercase text-xs mb-4 block">Arcane Elite Supply</span>
+                <h1 class="text-5xl md:text-8xl font-magic font-bold mb-6">Equip the <span class="text-neonPurple neon-text-purple italic">Impossible</span></h1>
+                <p class="text-lg md:text-xl text-white/50 max-w-2xl mx-auto leading-relaxed mb-8">
+                    Discover professional-grade tools, decks, mentalism apparatus, and custom-engineered stage systems. Field-tested by elite illusionists for absolute reliability.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter & Product Section -->
+    <section class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- Search, Filters and Sorting Control Bar -->
+            <div class="glass p-6 rounded-[2.5rem] border border-white/10 flex flex-col md:flex-row gap-6 justify-between items-center mb-12 reveal">
+                <!-- Search bar -->
+                <div class="relative w-full md:max-w-xs group">
+                    <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-white/30 group-focus-within:text-neonPurple transition-colors"></i>
+                    <input type="text" id="search-input" placeholder="Search illusions..." class="w-full bg-white/5 border border-white/10 rounded-2xl pl-11 pr-4 py-3 focus:outline-none focus:border-neonPurple focus:ring-1 focus:ring-neonPurple transition-all text-sm text-white placeholder-white/30">
+                </div>
+                <!-- Categories (with horizontal scroll on mobile) -->
+                <div class="flex gap-2 overflow-x-auto w-full md:w-auto py-2 md:py-0 no-scrollbar justify-start md:justify-center">
+                    <button class="filter-btn px-5 py-2.5 rounded-full text-xs font-bold border border-white/10 bg-white/5 hover:border-neonPurple/50 hover:text-neonPurple transition-all whitespace-nowrap active-category" data-category="All">ALL</button>
+                    <button class="filter-btn px-5 py-2.5 rounded-full text-xs font-bold border border-white/10 bg-white/5 hover:border-neonPurple/50 hover:text-neonPurple transition-all whitespace-nowrap" data-category="Card Magic">CARD MAGIC</button>
+                    <button class="filter-btn px-5 py-2.5 rounded-full text-xs font-bold border border-white/10 bg-white/5 hover:border-neonPurple/50 hover:text-neonPurple transition-all whitespace-nowrap" data-category="Mentalism">MENTALISM</button>
+                    <button class="filter-btn px-5 py-2.5 rounded-full text-xs font-bold border border-white/10 bg-white/5 hover:border-neonPurple/50 hover:text-neonPurple transition-all whitespace-nowrap" data-category="Close-Up">CLOSE-UP</button>
+                    <button class="filter-btn px-5 py-2.5 rounded-full text-xs font-bold border border-white/10 bg-white/5 hover:border-neonPurple/50 hover:text-neonPurple transition-all whitespace-nowrap" data-category="Stage Gear">STAGE GEAR</button>
+                    <button class="filter-btn px-5 py-2.5 rounded-full text-xs font-bold border border-white/10 bg-white/5 hover:border-neonPurple/50 hover:text-neonPurple transition-all whitespace-nowrap" data-category="Accessories">ACCESSORIES</button>
+                </div>
+                <!-- Sorting dropdown -->
+                <div class="relative w-full md:w-44">
+                    <select id="sort-select" class="w-full bg-white/5 border border-white/10 rounded-2xl pl-4 pr-10 py-3 focus:outline-none focus:border-neonPurple transition-all text-xs font-bold text-white/70 appearance-none cursor-pointer">
+                        <option value="default" class="bg-deepBlack">SORT: DEFAULT</option>
+                        <option value="price-low" class="bg-deepBlack">PRICE: LOW TO HIGH</option>
+                        <option value="price-high" class="bg-deepBlack">PRICE: HIGH TO LOW</option>
+                        <option value="rating" class="bg-deepBlack">RATING: HIGH TO LOW</option>
+                    </select>
+                    <i class="ri-arrow-down-s-line absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-white/40"></i>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 min-h-[400px]">
+                <!-- Dynamic Products will be injected here -->
+            </div>
+            
+            <!-- Empty state -->
+            <div id="empty-state" class="hidden text-center py-20">
+                <i class="ri-search-eye-line text-6xl text-white/20 mb-4 block"></i>
+                <h3 class="text-2xl font-bold mb-2">No Illusions Found</h3>
+                <p class="text-white/40 max-w-sm mx-auto">We couldn't find any magical items matching your selection. Try adjusting your search query or filters.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide-over Shopping Cart Drawer -->
+    <div id="cart-overlay" class="fixed inset-0 z-[105] bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <div id="cart-drawer" class="cart-drawer flex flex-col h-full">
+        <!-- Cart Header -->
+        <div class="p-6 border-b border-white/10 flex justify-between items-center flex-shrink-0">
+            <h3 class="text-xl font-magic font-bold flex items-center gap-2">
+                <i class="ri-shopping-bag-line text-neonPurple"></i>
+                <span>Your Sanctum Cart</span>
+            </h3>
+            <button id="cart-close" class="w-10 h-10 rounded-xl flex items-center justify-center border border-white/10 hover:border-neonPurple hover:text-neonPurple transition-all">
+                <i class="ri-close-line text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Cart Items List -->
+        <div id="cart-items" class="flex-grow overflow-y-auto p-6 space-y-4">
+            <!-- Dynamic Items Injected Here -->
+        </div>
+
+        <!-- Empty Cart State -->
+        <div id="cart-empty" class="flex-grow flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-16 h-16 bg-white/5 border border-white/10 text-white/30 rounded-2xl flex items-center justify-center mb-4">
+                <i class="ri-shopping-bag-3-line text-3xl"></i>
+            </div>
+            <h4 class="font-bold text-lg mb-1">Your cart is empty</h4>
+            <p class="text-xs text-white/40 max-w-xs">Cast a spell and fill your cart with some magical tools to start your journey.</p>
+        </div>
+
+        <!-- Order Success State -->
+        <div id="cart-success" class="hidden flex-grow flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+            <div class="w-20 h-20 bg-neonPurple/20 border border-neonPurple/50 text-neonPurple rounded-full flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(188,19,254,0.3)] animate-pulse">
+                <i class="ri-checkbox-circle-line text-5xl"></i>
+            </div>
+            <h4 class="font-magic font-bold text-2xl mb-2">Order Cast Successfully!</h4>
+            <p class="text-sm text-white/50 max-w-xs">Your request has been dispatched into the ether. Expect a tracking message soon.</p>
+        </div>
+
+        <!-- Cart Footer -->
+        <div id="cart-footer" class="p-6 border-t border-white/10 bg-white/[0.02] flex-shrink-0">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-sm text-white/50">Subtotal</span>
+                <span id="cart-subtotal" class="text-2xl font-bold text-gold">$0.00</span>
+            </div>
+            <button id="checkout-btn" class="btn-primary w-full flex items-center justify-center gap-2">
+                <span>Cast Order</span>
+                <i class="ri-magic-line"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Product Details Quick-View Modal -->
+    <div id="details-modal" class="details-modal px-4">
+        <!-- Backdrop -->
+        <div id="modal-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-md"></div>
+        
+        <!-- Content Card -->
+        <div class="modal-content relative z-10 w-full max-w-3xl glass rounded-[2.5rem] border border-white/10 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:flex-row">
+            <!-- Close Button -->
+            <button id="modal-close" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center hover:border-neonPurple hover:text-neonPurple transition-all text-white">
+                <i class="ri-close-line text-xl"></i>
+            </button>
+            
+            <!-- Left Side: Image -->
+            <div class="w-full md:w-1/2 aspect-square md:aspect-auto md:h-full relative overflow-hidden bg-black/20">
+                <img id="modal-img" src="" class="w-full h-full object-cover" alt="Product Image">
+                <div class="absolute inset-0 bg-gradient-to-t from-deepBlack/80 via-transparent to-transparent md:hidden"></div>
+            </div>
+            
+            <!-- Right Side: Details -->
+            <div class="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-between overflow-y-auto max-h-[50vh] md:max-h-full">
+                <div>
+                    <span id="modal-cat" class="text-neonPurple font-bold tracking-[0.2em] uppercase text-[10px] mb-2 block">CATEGORY</span>
+                    <h3 id="modal-title" class="text-2xl md:text-3xl font-magic font-bold mb-4 leading-tight">Product Title</h3>
+                    
+                    <!-- Rating and Price -->
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="flex items-center gap-1 text-gold">
+                            <i class="ri-star-fill"></i>
+                            <span id="modal-rating" class="text-sm font-bold text-white/80">4.9</span>
+                        </div>
+                        <div class="w-1.5 h-1.5 bg-white/20 rounded-full"></div>
+                        <span id="modal-price" class="text-xl font-bold text-gold">$0.00</span>
+                    </div>
+
+                    <!-- Description -->
+                    <p id="modal-desc" class="text-sm text-white/50 leading-relaxed mb-6">Short description of the item goes here.</p>
+                    
+                    <!-- Technical specifications or details -->
+                    <div class="border-t border-white/10 pt-4 mb-8">
+                        <h5 class="text-xs uppercase font-bold text-white/40 tracking-wider mb-2">Specifications</h5>
+                        <p id="modal-details" class="text-xs text-white/40 leading-relaxed">Detailed specs go here...</p>
+                    </div>
+                </div>
+
+                <!-- Add to Cart CTA -->
+                <div class="flex items-center gap-4 pt-4 border-t border-white/10 mt-auto flex-shrink-0">
+                    <div class="flex items-center border border-white/10 rounded-2xl bg-white/5">
+                        <button id="modal-qty-minus" class="px-4 py-3 hover:text-neonPurple transition-colors"><i class="ri-subtract-line"></i></button>
+                        <span id="modal-qty" class="w-8 text-center text-sm font-bold">1</span>
+                        <button id="modal-qty-plus" class="px-4 py-3 hover:text-neonPurple transition-colors"><i class="ri-add-line"></i></button>
+                    </div>
+                    <button id="modal-add-to-cart" class="btn-primary flex-grow py-3 px-6 flex items-center justify-center gap-2">
+                        <span>Add to Cart</span>
+                        <i class="ri-shopping-cart-2-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-24 glass border-t border-white/10 relative overflow-hidden mt-20">
+        <!-- Decoration -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-neonPurple/50 to-transparent"> </div>
+        <div class="absolute top-0 right-0 w-96 h-96 bg-neonPurple/5 blur-[100px]"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 relative z-10">
+            <div class="lg:col-span-1">
+                <a href="index.html" class="flex items-center gap-2 mb-6 hover:opacity-80 transition-opacity">
+                    <i class="ri-magic-line text-3xl text-neonPurple"></i>
+                    <span class="text-2xl font-magic font-bold tracking-wider bg-gradient-to-r from-neonPurple to-electricBlue bg-clip-text text-transparent">ARCANE</span>
+                </a>
+                <p class="text-white/50 max-w-sm mb-8 leading-relaxed">
+                    Unlocking the secrets of the impossible since 1895. Join our legacy of wonder and mastery.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 glass rounded-full flex items-center justify-center hover:bg-neonPurple hover:scale-110 transition-all duration-300" title="Instagram"><i class="ri-instagram-line text-xl"></i></a>
+                    <a href="#" class="w-10 h-10 glass rounded-full flex items-center justify-center hover:bg-neonPurple hover:scale-110 transition-all duration-300" title="YouTube"><i class="ri-youtube-line text-xl"></i></a>
+                    <a href="#" class="w-10 h-10 glass rounded-full flex items-center justify-center hover:bg-neonPurple hover:scale-110 transition-all duration-300" title="Facebook"><i class="ri-facebook-fill text-xl"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-gold font-bold mb-8 uppercase tracking-[0.2em] text-xs">Shop Secrets</h4>
+                <ul class="space-y-4">
+                    <li><a href="museum.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> The Museum</a></li>
+                    <li><a href="shop.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> Supply Store</a></li>
+                    <li><a href="dvds.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> Academy</a></li>
+                    <li><a href="stage-supplies.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> Stage Gear</a></li>
+                    <li><a href="booking.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> Bookings</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-gold font-bold mb-8 uppercase tracking-[0.2em] text-xs">Quick Links</h4>
+                <ul class="space-y-4">
+                    <li><a href="about.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> About Us</a></li>
+                    <li><a href="contact.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> Contact</a></li>
+                    <li><a href="login.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> My Account</a></li>
+                    <li><a href="signup.html" class="text-white/50 hover:text-white hover:translate-x-1 transition-all flex items-center gap-2"><i class="ri-arrow-right-s-line text-neonPurple"></i> Join the Circle</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-gold font-bold mb-8 uppercase tracking-[0.2em] text-xs">Newsletter</h4>
+                <p class="text-sm text-white/50 mb-6 leading-relaxed">Get weekly performance tips, exclusive tutorials, and secret discounts.</p>
+                <form class="space-y-4">
+                    <div class="relative">
+                        <i class="ri-mail-line absolute left-4 top-1/2 -translate-y-1/2 text-white/30"></i>
+                        <input type="email" placeholder="Email Address" class="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 focus:outline-none focus:border-neonPurple transition-all text-sm">
+                    </div>
+                    <button class="btn-primary w-full">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 mt-24 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-white/30 text-[10px] uppercase tracking-widest font-bold">
+            <p>© 2026 <a href="index.html" class="hover:text-neonPurple transition-colors">Arcane Wonders</a>. All Rights Reserved.</p>
+            <div class="flex gap-8">
+                <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                <a href="#" class="hover:text-white transition-colors">Cookie Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Main Script -->
+    <script src="assets/js/main.js"></script>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 z-50 w-14 h-14 rounded-full bg-deepBlack/80 backdrop-blur-md text-white shadow-lg transform translate-y-20 opacity-0 transition-all duration-500 hover:scale-110 hover:shadow-xl focus:outline-none flex items-center justify-center border border-white/10">
+        <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+            <circle class="text-white/10" stroke="currentColor" stroke-width="4" fill="transparent" r="45" cx="50" cy="50"></circle>
+            <circle id="back-to-top-progress" class="text-neonPurple transition-all duration-100" stroke="currentColor" stroke-width="4" stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round" fill="transparent" r="45" cx="50" cy="50"></circle>
+        </svg>
+        <i class="ri-arrow-up-line text-2xl relative z-10"></i>
+    </button>
+
+    <!-- Shop Controller Script -->
+    <script>
+        const products = [
+            {
+                id: 1,
+                title: "Aether Deck: Obsidian Edition",
+                category: "Card Magic",
+                price: 25.00,
+                rating: 4.9,
+                image: "assets/images/obsidian_deck.png",
+                description: "Bespoke custom playing cards featuring gold-foil embossing and premium linen finish. Engineered for smooth flourishes and perfect sleight-of-hand control.",
+                details: "Printed by the United States Playing Card Company on proprietary crushed stock. The box features intricate hot-stamped gold foil and deep matte embossing. Includes two custom jokers and a double-backed card for visual miracles."
+            },
+            {
+                id: 2,
+                title: "The Oracle Book v2",
+                category: "Mentalism",
+                price: 120.00,
+                rating: 4.8,
+                image: "assets/images/oracle_book.png",
+                description: "A precision-gimmicked book designed for seamless, undetectable mind-reading and book test routines.",
+                details: "Features over 20 built-in mentalism principles, including the Hoy test, flash recall, and prefix match. Looks like a standard classic novel with custom-written text. Completely examinable before and after the performance."
+            },
+            {
+                id: 3,
+                title: "Spectral Smoke v3",
+                category: "Close-Up",
+                price: 85.00,
+                rating: 4.7,
+                image: "assets/images/spectral_smoke.png",
+                description: "Produce thick clouds of pure white smoke from your bare hands safely. The ultimate addition to vanishes and appearances.",
+                details: "Rechargeable micro-heater unit concealed in a wrist strap. Utilizes organic, non-toxic smoke liquid. Operates silently via wireless pressure pad or remote. Comes with 10ml liquid supply (enough for 500 performances)."
+            },
+            {
+                id: 4,
+                title: "Spider Levitation System",
+                category: "Stage Gear",
+                price: 4500.00,
+                rating: 5.0,
+                image: "assets/images/levitation_rig.png",
+                description: "The world's most portable and deceptive person-levitation system. Sets up in under 5 minutes.",
+                details: "Aerospace-grade carbon fiber structure capable of supporting up to 220 lbs. Features micro-fine adjustment control, silent motor drives, and wireless remote operation. Fits inside a single flight case for easy travel."
+            },
+            {
+                id: 5,
+                title: "Precision-Milled Coins Set",
+                category: "Close-Up",
+                price: 45.00,
+                rating: 4.6,
+                image: "assets/images/magic_coins.png",
+                description: "Perfect weight, friction, and texture coins designed for flawless palming and vanish routines.",
+                details: "Milled from authentic bronze alloys with a vintage aged patina. Features deep-reeded edges for maximum grip during complex rolls and passes. Includes four coins and a custom leather carrying pouch."
+            },
+            {
+                id: 6,
+                title: "Chameleon Silk Escape",
+                category: "Accessories",
+                price: 35.00,
+                rating: 4.5,
+                image: "assets/images/magic_silk.png",
+                description: "A multi-phase visual escape routine with vibrant, reactive color-changing properties.",
+                details: "Includes three pure Italian silk scarves dyed with UV-reactive pigment, a high-precision secret thumb gimmick, and a video masterclass on advanced handling, misdirection, and routines."
+            },
+            {
+                id: 7,
+                title: "Velvet Misdirection Cabinet",
+                category: "Stage Gear",
+                price: 2400.00,
+                rating: 4.9,
+                image: "assets/images/magic_cabinet.png",
+                description: "Premium stage cabinet for rapid, visual disappearances and reappearances. Crafted with velvet linings.",
+                details: "Manufactured from solid mahogany with double-walled velvet linings. Equipped with magnetic trapdoors and quick-release spring latches. Disassembles completely flat for effortless transport in the back of a standard car."
+            },
+            {
+                id: 8,
+                title: "The Ghost Box v2",
+                category: "Mentalism",
+                price: 180.00,
+                rating: 4.8,
+                image: "assets/images/ghost_box.png",
+                description: "Secret electronic bone-conduction communication device. Perfect for double-act mentalism.",
+                details: "Ultra-compact receiver that transmits crystal-clear audio directly to your inner ear via skull vibrations. Range of up to 50 meters. Rechargeable battery lasts 6 hours. Includes wireless pressure transmitter pad."
+            },
+            {
+                id: 9,
+                title: "Invisible Thread Reels",
+                category: "Accessories",
+                price: 19.00,
+                rating: 4.4,
+                image: "assets/images/invisible_thread.png",
+                description: "Ultra-strong Kevlar micro-thread for floating objects and visual animation tricks.",
+                details: "Reels come pre-loaded with 30 feet of premium matte black Kevlar fiber, virtually invisible under any lighting. Housed in a low-friction plastic casing with a wax attachment point. Ideal for street or stage environments."
+            }
+        ];
+
+        // State Variables
+        let cart = JSON.parse(localStorage.getItem('arcane_cart')) || [];
+        let activeCategory = "All";
+        let searchQuery = "";
+        let currentSort = "default";
+        let currentModalProduct = null;
+        let modalQuantity = 1;
+
+        // DOM Elements
+        const productGrid = document.getElementById('product-grid');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const sortSelect = document.getElementById('sort-select');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        
+        // Cart Elements
+        const cartToggle = document.getElementById('cart-toggle');
+        const cartClose = document.getElementById('cart-close');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const cartItems = document.getElementById('cart-items');
+        const cartEmpty = document.getElementById('cart-empty');
+        const cartFooter = document.getElementById('cart-footer');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const cartBadge = document.getElementById('cart-badge');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const cartSuccess = document.getElementById('cart-success');
+        
+        // Modal Elements
+        const detailsModal = document.getElementById('details-modal');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalClose = document.getElementById('modal-close');
+        const modalImg = document.getElementById('modal-img');
+        const modalCat = document.getElementById('modal-cat');
+        const modalTitle = document.getElementById('modal-title');
+        const modalRating = document.getElementById('modal-rating');
+        const modalPrice = document.getElementById('modal-price');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalDetails = document.getElementById('modal-details');
+        const modalQty = document.getElementById('modal-qty');
+        const modalQtyMinus = document.getElementById('modal-qty-minus');
+        const modalQtyPlus = document.getElementById('modal-qty-plus');
+        const modalAddToCart = document.getElementById('modal-add-to-cart');
+
+        // Initialize Store
+        function initStore() {
+            renderProducts();
+            updateCartUI();
+            
+            // Search Input Event
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderProducts();
+            });
+
+            // Sort Select Event
+            sortSelect.addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderProducts();
+            });
+
+            // Category Filter Button Events
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active-category', 'bg-neonPurple', 'border-neonPurple', 'text-white'));
+                    btn.classList.add('active-category', 'bg-neonPurple', 'border-neonPurple', 'text-white');
+                    activeCategory = btn.getAttribute('data-category');
+                    renderProducts();
+                });
+            });
+
+            // Setup Mobile Menu triggers in main.js
+            setupMobileNavToggles();
+
+            // Cart Drawer Events
+            cartToggle.addEventListener('click', openCart);
+            cartClose.addEventListener('click', closeCart);
+            cartOverlay.addEventListener('click', closeCart);
+            checkoutBtn.addEventListener('click', triggerCheckout);
+
+            // Modal Events
+            modalClose.addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', closeModal);
+            modalQtyMinus.addEventListener('click', () => updateModalQty(-1));
+            modalQtyPlus.addEventListener('click', () => updateModalQty(1));
+            modalAddToCart.addEventListener('click', addModalItemToCart);
+
+            // Auto-open cart drawer if URL query parameters contain 'cart=open'
+            if (window.location.search.includes('cart=open')) {
+                setTimeout(openCart, 300);
+            }
+        }
+
+        // Setup Mobile Nav Theme/RTL toggling specifically for mobile menu links
+        function setupMobileNavToggles() {
+            const themeMobile = document.getElementById('theme-toggle-mobile');
+            const rtlMobile = document.getElementById('rtl-toggle-mobile');
+            const html = document.documentElement;
+
+            if (themeMobile) {
+                themeMobile.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    html.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    const icon = themeMobile.querySelector('i');
+                    if (icon) icon.className = newTheme === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+                    
+                    // Sync the desktop theme icon
+                    const desktopIcon = document.querySelector('#theme-toggle i');
+                    if (desktopIcon) desktopIcon.className = newTheme === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+                });
+            }
+
+            if (rtlMobile) {
+                rtlMobile.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const currentDir = html.getAttribute('dir') || 'ltr';
+                    const newDir = currentDir === 'ltr' ? 'rtl' : 'ltr';
+                    html.setAttribute('dir', newDir);
+                    localStorage.setItem('dir', newDir);
+                    
+                    // Sync the texts
+                    const texts = document.querySelectorAll('.rtl-toggle-btn, #rtl-toggle, #rtl-toggle-mobile');
+                    texts.forEach(btn => {
+                        btn.childNodes.forEach(node => {
+                            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0) {
+                                node.textContent = newDir === 'ltr' ? 'RTL' : 'LTR';
+                            }
+                        });
+                    });
+                });
+            }
+        }
+
+        // Render Products to Grid
+        function renderProducts() {
+            // Filter
+            let filtered = products.filter(p => {
+                const matchesCategory = activeCategory === "All" || p.category === activeCategory;
+                const matchesSearch = p.title.toLowerCase().includes(searchQuery) || p.description.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            // Sort
+            if (currentSort === "price-low") {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (currentSort === "price-high") {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (currentSort === "rating") {
+                filtered.sort((a, b) => b.rating - a.rating);
+            }
+
+            // Grid rendering
+            if (filtered.length === 0) {
+                productGrid.innerHTML = "";
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                productGrid.innerHTML = filtered.map((p, index) => `
+                    <div class="glass-card rounded-[2.25rem] p-5 border border-white/10 group flex flex-col justify-between cursor-pointer reveal hover:-translate-y-2 duration-300" 
+                         style="animation-delay: ${index * 50}ms;" 
+                         onclick="openModal(${p.id}, event)">
+                        
+                        <div>
+                            <!-- Image container -->
+                            <div class="relative h-60 rounded-2xl overflow-hidden mb-6 flex-shrink-0 bg-black/10">
+                                <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${p.title}">
+                                <div class="absolute top-4 left-4 glass px-3 py-1 rounded-full text-[9px] font-bold text-neonPurple border border-neonPurple/30 uppercase tracking-widest">${p.category}</div>
+                            </div>
+                            
+                            <!-- Content -->
+                            <div class="px-2">
+                                <div class="flex items-center gap-1 text-gold mb-3 text-sm">
+                                    <i class="ri-star-fill"></i>
+                                    <span class="text-white/60 font-bold text-xs">${p.rating}</span>
+                                </div>
+                                <h3 class="text-xl font-bold text-white group-hover:text-neonPurple transition-colors duration-300 mb-2 truncate">${p.title}</h3>
+                                <p class="text-xs text-white/50 line-clamp-2 leading-relaxed mb-6">${p.description}</p>
+                            </div>
+                        </div>
+
+                        <!-- Price and Add button -->
+                        <div class="flex justify-between items-center mt-auto px-2 pb-2 flex-shrink-0" onclick="event.stopPropagation();">
+                            <span class="text-2xl font-bold text-gold">$${p.price.toFixed(2)}</span>
+                            <button onclick="addToCart(${p.id})" class="w-12 h-12 bg-neonPurple rounded-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all text-white hover:shadow-[0_0_20px_rgba(188,19,254,0.5)]">
+                                <i class="ri-add-line text-2xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join("");
+
+                // Trigger scroll animation reveals
+                setTimeout(() => {
+                    const cards = productGrid.querySelectorAll('.reveal');
+                    cards.forEach(c => c.classList.add('animate-in'));
+                }, 50);
+            }
+        }
+
+        // Cart Functions
+        function openCart() {
+            cartDrawer.classList.add('open');
+            cartOverlay.classList.remove('pointer-events-none', 'opacity-0');
+            cartOverlay.classList.add('opacity-100');
+            document.body.classList.add('overflow-hidden');
+            
+            // Clear success state when re-opening
+            cartSuccess.classList.add('hidden');
+            if (cart.length === 0) {
+                cartEmpty.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+                cartItems.classList.add('hidden');
+            } else {
+                cartEmpty.classList.add('hidden');
+                cartFooter.classList.remove('hidden');
+                cartItems.classList.remove('hidden');
+            }
+        }
+
+        function closeCart() {
+            cartDrawer.classList.remove('open');
+            cartOverlay.classList.add('pointer-events-none', 'opacity-0');
+            cartOverlay.classList.remove('opacity-100');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function addToCart(productId, qty = 1) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += qty;
+            } else {
+                cart.push({
+                    id: product.id,
+                    title: product.title,
+                    price: product.price,
+                    image: product.image,
+                    category: product.category,
+                    quantity: qty
+                });
+            }
+
+            saveCart();
+            updateCartUI();
+            
+            // Show feedback animation on cart badge
+            cartBadge.classList.add('scale-125');
+            setTimeout(() => {
+                cartBadge.classList.remove('scale-125');
+            }, 300);
+
+            // Open cart to show added item
+            openCart();
+        }
+
+        function updateQuantity(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if (!item) return;
+
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter(item => item.id !== productId);
+            }
+
+            saveCart();
+            updateCartUI();
+
+            if (cart.length === 0) {
+                cartEmpty.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+                cartItems.classList.add('hidden');
+            }
+        }
+
+        function removeItem(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartUI();
+            
+            if (cart.length === 0) {
+                cartEmpty.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+                cartItems.classList.add('hidden');
+            }
+        }
+
+        function updateCartUI() {
+            // Cart badge updating
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            if (totalItems > 0) {
+                cartBadge.textContent = totalItems;
+                cartBadge.classList.remove('scale-0');
+                cartBadge.classList.add('scale-100');
+            } else {
+                cartBadge.classList.remove('scale-100');
+                cartBadge.classList.add('scale-0');
+            }
+
+            // Cart lists rendering
+            if (cart.length === 0) {
+                cartEmpty.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+                cartItems.classList.add('hidden');
+                cartSubtotal.textContent = "$0.00";
+            } else {
+                cartEmpty.classList.add('hidden');
+                cartFooter.classList.remove('hidden');
+                cartItems.classList.remove('hidden');
+
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="glass p-4 rounded-2xl border border-white/5 flex gap-4 items-center">
+                        <img src="${item.image}" class="w-16 h-16 object-cover rounded-xl bg-black/10 flex-shrink-0" alt="${item.title}">
+                        <div class="flex-grow min-w-0">
+                            <h4 class="font-bold text-sm text-white truncate mb-0.5">${item.title}</h4>
+                            <span class="text-[10px] text-neonPurple uppercase tracking-widest block mb-2">${item.category}</span>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-bold text-gold">$${(item.price * item.quantity).toFixed(2)}</span>
+                                <div class="flex items-center border border-white/10 rounded-xl bg-white/5 text-xs">
+                                    <button onclick="updateQuantity(${item.id}, -1)" class="px-2.5 py-1.5 hover:text-neonPurple transition-colors"><i class="ri-subtract-line"></i></button>
+                                    <span class="w-6 text-center font-bold">${item.quantity}</span>
+                                    <button onclick="updateQuantity(${item.id}, 1)" class="px-2.5 py-1.5 hover:text-neonPurple transition-colors"><i class="ri-add-line"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="removeItem(${item.id})" class="text-white/30 hover:text-red-500 transition-colors p-1" title="Remove Item">
+                            <i class="ri-delete-bin-line text-lg"></i>
+                        </button>
+                    </div>
+                `).join("");
+
+                // Calculate subtotal
+                const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('arcane_cart', JSON.stringify(cart));
+        }
+
+        function triggerCheckout() {
+            // Animate checkout process
+            checkoutBtn.disabled = true;
+            checkoutBtn.innerHTML = `<span>Casting Spell...</span> <i class="ri-loader-4-line animate-spin text-lg"></i>`;
+            
+            setTimeout(() => {
+                cart = [];
+                saveCart();
+                updateCartUI();
+                
+                // Switch drawer content to success panel
+                cartItems.classList.add('hidden');
+                cartFooter.classList.add('hidden');
+                cartEmpty.classList.add('hidden');
+                cartSuccess.classList.remove('hidden');
+                
+                // Reset button
+                checkoutBtn.disabled = false;
+                checkoutBtn.innerHTML = `<span>Cast Order</span> <i class="ri-magic-line"></i>`;
+                
+                // Auto-close cart after a few seconds
+                setTimeout(() => {
+                    closeCart();
+                }, 3000);
+            }, 1500);
+        }
+
+        // Modal Functions
+        function openModal(productId, event) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            currentModalProduct = product;
+            modalQuantity = 1;
+
+            // Set content
+            modalImg.src = product.image;
+            modalImg.alt = product.title;
+            modalCat.textContent = product.category;
+            modalTitle.textContent = product.title;
+            modalRating.textContent = product.rating;
+            modalPrice.textContent = `$${product.price.toFixed(2)}`;
+            modalDesc.textContent = product.description;
+            modalDetails.textContent = product.details;
+            modalQty.textContent = modalQuantity;
+
+            // Open modal
+            detailsModal.classList.add('open');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal() {
+            detailsModal.classList.remove('open');
+            // Only remove body overflow-hidden if the cart drawer is also closed
+            if (!cartDrawer.classList.contains('open')) {
+                document.body.classList.remove('overflow-hidden');
+            }
+            currentModalProduct = null;
+        }
+
+        function updateModalQty(delta) {
+            modalQuantity += delta;
+            if (modalQuantity < 1) modalQuantity = 1;
+            modalQty.textContent = modalQuantity;
+        }
+
+        function addModalItemToCart() {
+            if (!currentModalProduct) return;
+            addToCart(currentModalProduct.id, modalQuantity);
+            closeModal();
+        }
+
+        // Run Store Setup on Load
+        document.addEventListener('DOMContentLoaded', initStore);
+    </script>
+</body>
+</html>

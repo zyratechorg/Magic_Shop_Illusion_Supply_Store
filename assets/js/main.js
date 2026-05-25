@@ -168,4 +168,28 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+
+    // Global E-Commerce Cart Badge Sync
+    function updateGlobalCartBadge() {
+        const cartBadge = document.getElementById('cart-badge');
+        if (cartBadge) {
+            try {
+                const cart = JSON.parse(localStorage.getItem('arcane_cart')) || [];
+                const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+                if (totalQty > 0) {
+                    cartBadge.textContent = totalQty;
+                    cartBadge.classList.remove('scale-0');
+                    cartBadge.classList.add('scale-100');
+                } else {
+                    cartBadge.classList.add('scale-0');
+                    cartBadge.classList.remove('scale-100');
+                }
+            } catch (e) {
+                console.error("Error reading cart from localStorage:", e);
+            }
+        }
+    }
+    updateGlobalCartBadge();
+    window.addEventListener('storage', updateGlobalCartBadge);
+    window.addEventListener('pageshow', updateGlobalCartBadge);
 });
